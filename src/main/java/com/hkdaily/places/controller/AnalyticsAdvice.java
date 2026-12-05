@@ -5,8 +5,8 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 /**
- * 公開頁 analytics：由 Render 環境變數 GA4_MEASUREMENT_ID 讀 GA4 ID，
- * 未設定就傳空字串，layout.html 唔會輸出 gtag snippet（零副作用）。
+ * Public-page analytics: reads the GA4 ID from the GA4_MEASUREMENT_ID env var.
+ * Unset means an empty string, so layout.html emits no gtag snippet (zero side effects).
  */
 @ControllerAdvice(assignableTypes = SiteController.class)
 public class AnalyticsAdvice {

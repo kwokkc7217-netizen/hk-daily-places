@@ -11,11 +11,11 @@ import java.sql.Connection;
 import java.sql.Statement;
 
 /**
- * 一次性 schema 補丁：Hibernate ddl-auto=update 唔會改已存在 column 嘅 type，
- * 所以 image_url 由 varchar(255) 轉 TEXT 要用人手 DDL。
+ * One-off schema patch: Hibernate ddl-auto=update never changes the type of an
+ * existing column, so image_url going from varchar(255) to TEXT needs manual DDL.
  * <p>
- * Idempotent：column 已經係 TEXT 的話，ALTER 係 no-op。
- * 跑喺所有 seeder 之前（@Order(-1)）。
+ * Idempotent: if the column is already TEXT, the ALTER is a no-op.
+ * Runs before all seeders (@Order(-1)).
  */
 @Component
 @Order(-1)

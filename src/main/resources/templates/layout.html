@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4257803181954368" crossorigin="anonymous"></script>
-  <!-- GA4：GA4_MEASUREMENT_ID 未設就不輸出，唔影響頁面同 AdSense 審批 -->
+  <!-- GA4: if GA4_MEASUREMENT_ID is unset, nothing is emitted — pages and the AdSense review are unaffected -->
   <th:block th:if="${ga4Id != null and !#strings.isEmpty(ga4Id)}">
     <script async th:src="@{'https://www.googletagmanager.com/gtag/js?id=' + ${ga4Id}}"></script>
     <script th:inline="javascript">

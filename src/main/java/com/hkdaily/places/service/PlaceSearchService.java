@@ -17,10 +17,10 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
 /**
- * NoSQL search sidecar。
- * 正選：MongoDB Atlas Search（$search aggregation，有 relevance 排序）。
- * Mongo 冇設／斷線：自動跌返 Postgres ILIKE，唔會影響網站。
- * 所有 Mongo 操作都 catch 咗 exception——search index 永遠唔可以拖累主流程。
+ * NoSQL search sidecar.
+ * First choice: MongoDB Atlas Search ($search aggregation, relevance-ranked).
+ * Mongo not configured or down: falls back to Postgres ILIKE automatically, site unaffected.
+ * Every Mongo call catches exceptions — the search index must never break the main flow.
  */
 @Service
 public class PlaceSearchService {
@@ -38,14 +38,14 @@ public class PlaceSearchService {
         this.mongoTemplateProvider = mongoTemplateProvider;
     }
 
-    /** Mongo 有冇啟動（俾 backfill 同 health check 用）。 */
+    /** Whether Mongo is up (used by the backfill and health checks). */
     public boolean isMongoEnabled() {
         return mongoTemplateProvider.getIfAvailable() != null;
     }
 
     /**
-     * Publish／CMS save 之後 call：upsert 一份去 Mongo。
-     * 失敗都唔 throw——寧願 search index 舊，都唔好整炒個 publish。
+     * Called after a publish / CMS save: upserts a copy to Mongo.
+     * Never throws on failure — a stale search index beats a broken publish.
      */
     public void indexPlace(Place place) {
         MongoTemplate mt = mongoTemplateProvider.getIfAvailable();
@@ -65,7 +65,7 @@ public class PlaceSearchService {
         }
     }
 
-    /** CMS 刪除文章之後 call：順手清埋 search index。 */
+    /** Called after a CMS delete: also clears the search index. */
     public void removeFromIndex(String slug) {
         MongoTemplate mt = mongoTemplateProvider.getIfAvailable();
         if (mt == null || slug == null) {
@@ -93,7 +93,7 @@ public class PlaceSearchService {
         }
     }
 
-    /** 對外唯一入口：Atlas Search 正選，失敗跌返 Postgres。 */
+    /** The only public entry point: Atlas Search first, Postgres on failure. */
     public List<SearchHit> search(String q) {
         MongoTemplate mt = mongoTemplateProvider.getIfAvailable();
         if (mt != null) {

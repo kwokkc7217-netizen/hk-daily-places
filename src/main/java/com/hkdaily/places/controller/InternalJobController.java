@@ -22,15 +22,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Phase 3：每日 cron 專用內部 API（唔經 admin session）。
+ * Phase 3: internal API for the daily cron (no admin session).
  * <p>
- * 認證用 env DAILY_JOB_TOKEN：request header X-Job-Token 要對得上，否則 401；
- * 未設 DAILY_JOB_TOKEN 就成個 endpoint 停用（503）。
+ * Auth uses the DAILY_JOB_TOKEN env var: the X-Job-Token request header must
+ * match, or it is 401; with no DAILY_JOB_TOKEN set the whole endpoint is off (503).
  * <p>
- * 成功會直接 PUBLISH（唔經草稿）——call 之前請自行 verify 圖片 URL 回 200。
+ * Success publishes directly (no draft) — verify the image URL returns 200
+ * before calling.
  * <p>
- * FOOD 食肆可以帶 branches（每間分店：branchName＋latitude＋longitude 必填，address 選填），
- * 會同個 place 同一個 transaction 入 map_locations。
+ * FOOD restaurants can send branches (each branch: branchName + latitude +
+ * longitude required, address optional), saved to map_locations in the same
+ * transaction as the place.
  */
 @RestController
 @RequestMapping("/api/internal")
@@ -51,7 +53,7 @@ public class InternalJobController {
         this.jobToken = jobToken;
     }
 
-    /** 一間分店（FOOD 用）。經緯度必填——geocode 唔到就唔好 publish，寧缺勿錯。 */
+    /** One branch (FOOD). Latitude/longitude required — if geocoding fails, do not publish; missing beats wrong. */
     public static class BranchDto {
         public String branchName;
         public String address;
@@ -59,7 +61,7 @@ public class InternalJobController {
         public Double longitude;
     }
 
-    /** 發佈請求：同以前一樣 flat field，加多個選填嘅 branches。 */
+    /** Publish request: same flat fields as before, plus optional branches. */
     public static class PublishRequest {
         public String slug;
         public String title;

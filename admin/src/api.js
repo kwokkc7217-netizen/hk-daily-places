@@ -1,6 +1,6 @@
-// CMS 同 backend 同源（/admin + /api/admin），用 cookie session。
-// CSRF 行 cookie 制：Spring 派 XSRF-TOKEN cookie，React 每次 mutating request
-// 帶返 X-XSRF-TOKEN header。
+// CMS and backend share an origin (/admin + /api/admin), cookie session.
+// CSRF uses cookies: Spring issues an XSRF-TOKEN cookie, and React sends back
+// an X-XSRF-TOKEN header on every mutating request.
 
 function getCsrf() {
   const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)
@@ -26,7 +26,7 @@ async function api(path, { method = 'GET', body } = {}) {
   try {
     data = await res.json()
   } catch (e) {
-    // 非 JSON 回應（唔應該發生，但唔好炒）
+    // Non-JSON response (should not happen, but never crash on it)
   }
   if (!res.ok) {
     const err = new Error((data && data.error) || 'HTTP ' + res.status)

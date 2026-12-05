@@ -16,10 +16,11 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Component;
 
 /**
- * 開機 reconcile：將 Postgres 全部 PUBLISHED 同 Mongo search index 對齊。
- * - 新 place → upsert（save by _id，idempotent）
- * - Postgres 冇咗嘅 slug → 由 index 刪除
- * 每日 cron／CMS 嘅 dual-write 會 keep 住之後嘅同步，呢度淨係補歷史數同埋執漏。
+ * Reconciles all PUBLISHED rows in Postgres with the Mongo search index at startup.
+ * - New place → upsert (save by _id, idempotent)
+ * - Slug gone from Postgres → deleted from the index
+ * The daily cron / CMS dual-write keeps things in sync after this; this only
+ * backfills history and catches stragglers.
  */
 @Component
 public class SearchIndexBackfill implements ApplicationRunner {

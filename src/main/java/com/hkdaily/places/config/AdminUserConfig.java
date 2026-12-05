@@ -10,11 +10,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
- * CMS 管理員帳號：DB-backed（admin_users 表），密碼用 BCrypt hash 儲存。
+ * CMS admin accounts: DB-backed (admin_users table), passwords stored as BCrypt hashes.
  * <p>
- * 第一位管理員由 AdminUserSeeder 用 ADMIN_USERNAME / ADMIN_PASSWORD
- * 環境變數一次性建立；之後喺 CMS「管理員」頁新增／刪除／改密碼，
- * env 變數可以刪走。
+ * The first admin is created once by AdminUserSeeder from the ADMIN_USERNAME /
+ * ADMIN_PASSWORD env vars; after that, add / delete / change passwords on the
+ * CMS "Admins" page and the env vars can be removed.
  */
 @Configuration
 public class AdminUserConfig {

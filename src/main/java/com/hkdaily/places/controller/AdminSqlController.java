@@ -17,15 +17,16 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * CMS 數據庫 console（phpMyAdmin 式）：直接執行 SQL。
+ * CMS database console (phpMyAdmin-style): runs SQL directly.
  * <p>
- * 已經係 ADMIN 先入到（見 SecurityConfig）；再加幾重保險：
- * SELECT 限 500 列、錯誤只回訊息唔回 stack trace。
+ * ADMIN-only already (see SecurityConfig), plus extra safeguards:
+ * SELECT caps at 500 rows, errors return the message only, never a stack trace.
  * <p>
- * 支援一次貼多句（例如成份 INSERT dump）：會按分號切開、逐句執行，
- * 全部包喺同一個 transaction——任何一句失敗就 rollback 晒，唔會有 import 一半嘅狀態。
+ * Paste several statements at once (e.g. a whole INSERT dump): they are split
+ * on semicolons and run one by one, all inside one transaction — any failure
+ * rolls everything back, so there is never a half-imported state.
  * <p>
- * 注意：呢度打嘅每一句都會即時喺 production DB 執行，冇 undo。
+ * Note: every statement typed here runs immediately on the production DB. No undo.
  */
 @RestController
 @RequestMapping("/api/admin")
@@ -64,7 +65,7 @@ public class AdminSqlController {
                 }
             });
         } catch (DataAccessException e) {
-            // transaction 已 rollback；results 入面係失敗前成功嗰啲（實際冇寫入）
+            // Transaction already rolled back; results holds the ones that succeeded before the failure (nothing was actually written)
             return badRequest(specificMessage(e), results.size());
         }
 
@@ -97,24 +98,25 @@ public class AdminSqlController {
     }
 
     /**
-     * 將多句 SQL 按分號切開，但唔會切斷：
-     * 單引號字串入面（'a;b'，含 '' escape）、雙引號 identifier 入面（"a;b"）、
-     * -- 行 comment 同 /* 塊 comment 入面嘅分號。
-     * 注意：唔識處理 PostgreSQL dollar-quoting（$$ ... $$），function body 請分開執行。
+     * Splits several SQL statements on semicolons, without splitting inside:
+     * single-quoted strings ('a;b', including '' escapes), double-quoted
+     * identifiers ("a;b"), -- line comments, and /* block comments.
+     * Note: does not handle PostgreSQL dollar-quoting ($$ ... $$) — run
+     * function bodies separately.
      */
     static List<String> splitStatements(String sql) {
         List<String> out = new ArrayList<>();
         StringBuilder cur = new StringBuilder();
         int i = 0;
         int n = sql.length();
-        char quote = 0; // 0 = 唔喺字串入面，否則係 ' 或 "
+        char quote = 0; // 0 = outside a string, otherwise ' or "
         while (i < n) {
             char c = sql.charAt(i);
             if (quote != 0) {
                 cur.append(c);
                 if (c == quote) {
                     if (i + 1 < n && sql.charAt(i + 1) == quote) {
-                        cur.append(quote); // '' escape，唔算閂咗
+                        cur.append(quote); // '' escape, not a closing quote
                         i += 2;
                         continue;
                     }
@@ -182,7 +184,7 @@ public class AdminSqlController {
     private static ResponseEntity<Map<String, Object>> badRequest(String msg, int failedAt) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("error", msg);
-        body.put("failedAt", failedAt); // 0-based；-1 = 未開始執行
+        body.put("failedAt", failedAt); // 0-based; -1 = not started yet
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 }

@@ -11,12 +11,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * 一次性 bootstrap：admin_users 表空嘅時候，用環境變數
- * ADMIN_USERNAME / ADMIN_PASSWORD 建立第一位管理員（密碼即刻 BCrypt 加密）。
+ * One-off bootstrap: when admin_users is empty, creates the first admin from the
+ * ADMIN_USERNAME / ADMIN_PASSWORD env vars (password BCrypt-hashed right away).
  * <p>
- * 之後喺 CMS「管理員」頁管理帳號，呢兩個 env 可以刪走。
- * 冇 admin 又冇 env 嘅話，只係記個 WARN 唔炒機——
- * CMS login 暫時用唔到，直至有人 set 返 env 重新 deploy。
+ * After that, manage accounts on the CMS "Admins" page and the two env vars can go.
+ * No admin and no env vars means just a WARN, no crash — CMS login stays
+ * unavailable until someone sets the env vars and redeploys.
  */
 @Component
 @Order(1)

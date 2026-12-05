@@ -7,12 +7,13 @@ import org.springframework.stereotype.Service;
 import java.util.Map;
 
 /**
- * Cloudinary 圖片上傳。
+ * Cloudinary image upload.
  * <p>
- * CLOUDINARY_URL 格式：cloudinary://API_KEY:API_SECRET@CLOUD_NAME
- * （去 cloudinary.com console → Dashboard 攞）。
- * 冇設嘅話 isConfigured() 係 false，upload 會掟 IllegalStateException，
- * AdminApiController 會將佢轉做 503——CMS 照用得，改為人手貼圖片 URL。
+ * CLOUDINARY_URL format: cloudinary://API_KEY:API_SECRET@CLOUD_NAME
+ * (get it from the cloudinary.com console → Dashboard).
+ * If unset, isConfigured() is false and upload throws IllegalStateException;
+ * AdminApiController turns that into a 503 — the CMS still works, you just
+ * paste image URLs by hand instead.
  */
 @Service
 public class CloudinaryService {
@@ -28,7 +29,7 @@ public class CloudinaryService {
     }
 
     /**
-     * @return 圖片嘅 secure_url（CDN 連結）
+     * @return the image's secure_url (CDN link)
      */
     public String upload(byte[] bytes) throws Exception {
         if (cloudinary == null) {

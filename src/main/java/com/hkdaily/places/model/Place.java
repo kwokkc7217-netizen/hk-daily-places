@@ -13,8 +13,8 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
 /**
- * 一個好去處（行山 / 購物 / 睇戲）。
- * Public 頁只會顯示 status = PUBLISHED 的記錄。
+ * One place (hiking / shopping / movie / food).
+ * Public pages only show records with status = PUBLISHED.
  */
 @Entity
 @Table(name = "places")
@@ -63,19 +63,20 @@ public class Place {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    /** Google Map 搜尋字串，例如 "龍脊, 香港" */
+    /** Google Maps search string, e.g. "龍脊, 香港" */
     private String mapQuery;
 
-    /** YouTube 影片 ID（可空），例如 "dQw4w9WgXcQ" */
+    /** YouTube video ID (nullable), e.g. "dQw4w9WgXcQ" */
     private String youtubeId;
 
-    /** 圖片 URL（Wikimedia 那種 percent-encoded 長 URL 可以成 500+ 字元，所以用 TEXT） */
+    /** Image URL (Wikimedia-style percent-encoded URLs can run 500+ chars, hence TEXT) */
     @Column(columnDefinition = "TEXT")
     private String imageUrl;
 
     /**
-     * 「你可能都鍾意」：Python recommender（tools/related/related.py，GitHub Action 每週跑）
-     * 寫入嘅 related slugs JSON array，例如 ["slug-a","slug-b"]。可空，未計到就冇。
+     * "You might also like": related slugs JSON array written by the Python
+     * recommender (tools/related/related.py, GitHub Action runs weekly),
+     * e.g. ["slug-a","slug-b"]. Nullable — empty until computed.
      */
     @Column(columnDefinition = "TEXT")
     private String relatedSlugs;
@@ -84,30 +85,34 @@ public class Place {
 
     private LocalDateTime createdAt;
 
-    /** 瀏覽次數（detail 頁每次載入 +1） */
-    // 注意：primitive long 會令 Hibernate 出 NOT NULL column，Postgres 唔俾喺有資料嘅表加 NOT NULL 又冇 default 嘅 column
-    // （試過，開機炒 "contains null values"）。所以要俾個 DB default，等舊 row 自動補 0。
+    /** View count (detail page load adds 1) */
+    // Note: a primitive long makes Hibernate emit a NOT NULL column, and Postgres
+    // refuses to add a NOT NULL column with no default to a table that has rows
+    // (tried it — boot failed with "contains null values"). So give it a DB default
+    // and old rows get 0 automatically.
     @Column(nullable = false, columnDefinition = "bigint default 0")
     private long viewCount = 0;
 
-    /** Content audit：最新一次 deterministic audit 嘅總分（0–100）。可空，未評分就係 NULL。 */
-    // 注意：要用 wrapper Integer（可 null）——primitive int/long 會令 Hibernate 出 NOT NULL column，
-    // Postgres 唔俾喺有資料嘅表加 NOT NULL 又冇 default 嘅 column（見上面 viewCount 嘅教訓）。
+    /** Content audit: total score (0–100) of the latest deterministic audit. Nullable — NULL until scored. */
+    // Note: must be the wrapper Integer (nullable) — a primitive int/long makes
+    // Hibernate emit a NOT NULL column, and Postgres refuses that on a table with
+    // rows and no default (see the viewCount lesson above).
     private Integer auditScore;
 
-    /** Content audit 狀態：PASS / NEEDS_IMPROVEMENT / FAIL / REVIEW_REQUIRED。可空，未評分就係 NULL。 */
+    /** Content audit status: PASS / NEEDS_IMPROVEMENT / FAIL / REVIEW_REQUIRED. Nullable — NULL until scored. */
     private String auditStatus;
 
-    /** Content audit：呢個分數係幾時寫入嘅。可空，未評分就係 NULL。 */
+    /** Content audit: when this score was written. Nullable — NULL until scored. */
     private LocalDateTime auditedAt;
 
-    /** LLM qualitative audit：最新一次 LLM 評分嘅總分（0–100）。可空，未評分就係 NULL。 */
-    // 注意：要用 wrapper Integer（可 null），理由同上面 auditScore 一樣。
+    /** LLM qualitative audit: total score (0–100) of the latest LLM audit. Nullable — NULL until scored. */
+    // Note: wrapper Integer (nullable), same reason as auditScore above.
     private Integer auditLlmScore;
 
-    /** LLM qualitative audit：呢個分數係幾時寫入嘅。可空，未評分就係 NULL。
-     * 唔可以用 auditedAt 嚟揀 LLM 要重評邊篇，因為 auditedAt 屬於 deterministic audit，
-     * 每 30 日就會被重寫 — 冇自己嘅 timestamp，LLM selector 永遠分唔清邊篇幾時 LLM 評過。 */
+    /** LLM qualitative audit: when this score was written. Nullable — NULL until scored.
+     * auditedAt cannot pick which posts the LLM should re-audit, because auditedAt
+     * belongs to the deterministic audit and is rewritten every 30 days — without
+     * its own timestamp, the LLM selector can never tell when a post was last LLM-scored. */
     private LocalDateTime auditLlmAt;
 
     @PrePersist

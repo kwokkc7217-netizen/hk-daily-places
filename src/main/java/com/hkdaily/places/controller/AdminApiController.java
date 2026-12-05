@@ -30,8 +30,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * CMS 專用 REST API（全部要 ADMIN，見 SecurityConfig）。
- * Public 頁唔用呢度——佢哋行 Thymeleaf server-render。
+ * CMS-only REST API (all ADMIN, see SecurityConfig).
+ * Public pages do not use this — they are Thymeleaf server-rendered.
  */
 @RestController
 @RequestMapping("/api/admin")
@@ -58,20 +58,20 @@ public class AdminApiController {
         this.searchService = searchService;
     }
 
-    /** 對外嘅管理員資料——永遠唔包 passwordHash。 */
+    /** Public admin data — never includes passwordHash. */
     private record AdminUserDto(Long id, String username, String role, LocalDateTime createdAt) {
         static AdminUserDto from(AdminUser u) {
             return new AdminUserDto(u.getId(), u.getUsername(), u.getRole(), u.getCreatedAt());
         }
     }
 
-    /** 證明個 session work（React 一開波就 call 呢個） */
+    /** Proves the session works (React calls this on startup) */
     @GetMapping("/me")
     public Map<String, String> me(Authentication auth) {
         return Map.of("username", auth.getName());
     }
 
-    /** CMS 睇晒：草稿都出 */
+    /** CMS sees everything: drafts included */
     @GetMapping("/places")
     public List<Place> list() {
         return placeRepository.findAll(Sort.by(Sort.Direction.DESC, "id"));
@@ -113,16 +113,16 @@ public class AdminApiController {
         return ResponseEntity.noContent().build();
     }
 
-    // ================= 分店（map_locations）管理 =================
+    // ================= Branch (map_locations) management =================
 
-    /** 某篇文章嘅全部分店 */
+    /** All branches of one post */
     @GetMapping("/places/{id}/locations")
     public List<MapLocation> listLocations(@PathVariable Long id) {
         assertPlaceExists(id);
         return mapLocationRepository.findByPlaceIdOrderById(id);
     }
 
-    /** 加分店：branchName＋latitude＋longitude 必填 */
+    /** Add a branch: branchName + latitude + longitude required */
     @PostMapping("/places/{id}/locations")
     public ResponseEntity<?> addLocation(@PathVariable Long id, @RequestBody MapLocation input) {
         Place place = placeRepository.findById(id)
@@ -137,7 +137,7 @@ public class AdminApiController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapLocationRepository.save(loc));
     }
 
-    /** 改分店 */
+    /** Update a branch */
     @PutMapping("/places/{id}/locations/{locId}")
     public ResponseEntity<?> updateLocation(@PathVariable Long id, @PathVariable Long locId,
                                             @RequestBody MapLocation input) {
@@ -150,7 +150,7 @@ public class AdminApiController {
         return ResponseEntity.ok(mapLocationRepository.save(loc));
     }
 
-    /** 刪分店 */
+    /** Delete a branch */
     @DeleteMapping("/places/{id}/locations/{locId}")
     public ResponseEntity<Void> deleteLocation(@PathVariable Long id, @PathVariable Long locId) {
         MapLocation loc = findLocationOf(id, locId);
@@ -190,7 +190,7 @@ public class AdminApiController {
         target.setLongitude(input.getLongitude());
     }
 
-    /** 圖片上傳去 Cloudinary；冇設 CLOUDINARY_URL 就回 503 */
+    /** Image upload to Cloudinary; 503 when CLOUDINARY_URL is not set */
     @PostMapping("/upload")
     public ResponseEntity<Map<String, String>> upload(@RequestParam("file") MultipartFile file) {
         try {
@@ -237,9 +237,9 @@ public class AdminApiController {
         }
     }
 
-    // ================= 管理員帳號管理 =================
+    // ================= Admin account management =================
 
-    /** 管理員列表（唔包 passwordHash） */
+    /** Admin list (no passwordHash) */
     @GetMapping("/users")
     public List<AdminUserDto> listUsers() {
         return adminUserRepository.findAll(Sort.by(Sort.Direction.ASC, "id"))
@@ -248,7 +248,7 @@ public class AdminApiController {
                 .toList();
     }
 
-    /** 新增管理員 */
+    /** Add an admin */
     @PostMapping("/users")
     public ResponseEntity<?> createUser(@RequestBody Map<String, String> body) {
         String username = body.get("username");
@@ -269,7 +269,7 @@ public class AdminApiController {
         return ResponseEntity.status(HttpStatus.CREATED).body(AdminUserDto.from(saved));
     }
 
-    /** 刪除管理員：唔可以刪自己，唔可以刪走最後一位 */
+    /** Delete an admin: cannot delete yourself, cannot delete the last one */
     @DeleteMapping("/users/{id}")
     public ResponseEntity<?> deleteUser(@PathVariable Long id, Authentication auth) {
         AdminUser target = adminUserRepository.findById(id)
@@ -288,7 +288,7 @@ public class AdminApiController {
         return ResponseEntity.noContent().build();
     }
 
-    /** 改自己密碼（最少 8 個字） */
+    /** Change your own password (at least 8 characters) */
     @PutMapping("/users/me/password")
     public ResponseEntity<?> changeMyPassword(@RequestBody Map<String, String> body, Authentication auth) {
         String password = body.get("password");

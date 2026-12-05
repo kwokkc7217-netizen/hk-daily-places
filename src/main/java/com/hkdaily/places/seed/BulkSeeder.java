@@ -16,9 +16,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 200 篇 bulk seed（src/main/resources/seed/bulk-places.json）。
- * 用 slug 做 idempotent upsert：已存在就 skip，淨係補返未有嘅。
- * 第一次 deploy 會一次過入 200 篇，之後再跑唔會重複。
+ * Bulk seed (src/main/resources/seed/bulk-places.json).
+ * Upsert by slug (idempotent): already there means skip, only missing entries are added.
  */
 @Component
 @Order(3)
@@ -66,7 +65,7 @@ public class BulkSeeder implements CommandLineRunner {
                 placeRepository.save(p);
                 inserted++;
             } catch (Exception ex) {
-                // 單篇壞唔好拖累成個 boot：記低，繼續下一篇
+                // One bad entry must not break the whole boot: log it, move on to the next one
                 log.warn("BulkSeeder: skipped slug '{}': {}", slug, ex.getMessage());
             }
         }

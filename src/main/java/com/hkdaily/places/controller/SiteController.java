@@ -31,9 +31,9 @@ import java.util.Set;
 import java.time.format.DateTimeFormatter;
 
 /**
- * 公開頁：首頁 / 分類 / 詳情。
- * 列表支援分頁（每頁 12 篇）同排序（最新 / 最早 / 最多人睇）。
- * 詳情頁每次載入會將 viewCount +1（影響「最多人睇」排序）。
+ * Public pages: home / category / detail.
+ * Lists support paging (12 per page) and sorting (newest / oldest / most viewed).
+ * Each detail page load adds 1 to viewCount (feeds the "most viewed" sort).
  */
 @Controller
 public class SiteController {
@@ -101,7 +101,7 @@ public class SiteController {
         model.addAttribute("place", place);
         model.addAttribute("pageTitle", place.getTitle());
         model.addAttribute("pageDesc", excerpt(place.getDescription(), 150));
-        // 分店：有就畀 detail 頁畫 multi-marker 地圖（齋 list 經緯度，唔經 lazy Place，避免序列化問題）
+        // Branches: if any, the detail page draws a multi-marker map (plain list of lat/lng, not the lazy Place, to avoid serialization problems)
         List<MapLocation> locations = mapLocationRepository.findByPlaceIdOrderById(place.getId());
         model.addAttribute("locations", locations);
         List<Map<String, Object>> markers = new ArrayList<>();
@@ -118,8 +118,8 @@ public class SiteController {
         }
         model.addAttribute("markers", markers);
         model.addAttribute("mapsApiKey", googleMapsApiKey);
-        // 相關推薦：Python recommender 寫入 related_slugs（JSON array of slugs），轉返做 Place 俾 template 畫。
-        // JSON 壞咗／未計到就當冇，唔好整死成頁。
+        // Related places: the Python recommender writes related_slugs (JSON array of slugs); turn them back into Places for the template.
+        // Broken JSON / not computed yet counts as none — never break the whole page.
         List<Place> relatedPlaces = new ArrayList<>();
         if (place.getRelatedSlugs() != null && !place.getRelatedSlugs().isBlank()) {
             try {
@@ -144,8 +144,8 @@ public class SiteController {
     }
 
     /**
-     * 站內搜尋：NoSQL（MongoDB Atlas Search）正選，失敗跌返 Postgres。
-     * 最少 2 個字；結果按 relevance 排序（Mongo）或 publish 日期（fallback）。
+     * Site search: NoSQL (MongoDB Atlas Search) first, Postgres on failure.
+     * At least 2 characters; results ranked by relevance (Mongo) or publish date (fallback).
      */
     @GetMapping("/search")
     public String search(@RequestParam(value = "q", required = false) String q, Model model) {
@@ -161,8 +161,8 @@ public class SiteController {
     }
 
     /**
-     * Sitemap：列出首頁同全部已發佈文章，畀 Google Search Console 逐篇收錄。
-     * 每日 cron 出新文章會自動出現喺度，唔使人手更新。
+     * Sitemap: lists the home page and every published post, for Google Search Console to index one by one.
+     * New posts from the daily cron show up here automatically, no manual update.
      */
     @GetMapping(value = "/sitemap.xml", produces = "application/xml")
     @ResponseBody
@@ -197,7 +197,7 @@ public class SiteController {
         return "User-agent: *\nAllow: /\n\nSitemap: " + baseUrl + "/sitemap.xml\n";
     }
 
-    /** 分頁查詢：sort 非法就用 newest；page 超出範圍就 clamp 去最後一頁。 */
+    /** Paged query: bad sort falls back to newest; out-of-range page clamps to the last page. */
     private Page<Place> findPlaces(Place.Category category, int page, String sort) {
         String key = sortKey(sort);
         Sort sortObj = sortOf(key);

@@ -12,9 +12,10 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 /**
- * 一間好去處嘅分店（主要畀 FOOD 食肆用，其他分類都用得）。
- * 地址用 Google Maps query URL 開，唔使 API key；有多個分店嗰陣，
- * detail 頁會用 Maps JavaScript API（GOOGLE_MAPS_API_KEY）一次過 show 晒所有 marker。
+ * One branch of a place (mainly for FOOD restaurants, other categories can use it too).
+ * The address opens as a Google Maps query URL, no API key needed; with several
+ * branches, the detail page uses the Maps JavaScript API (GOOGLE_MAPS_API_KEY)
+ * to show all markers at once.
  */
 @Entity
 @Table(name = "map_locations")
@@ -28,15 +29,15 @@ public class MapLocation {
     @JoinColumn(name = "place_id", nullable = false)
     private Place place;
 
-    /** 分店名，例如 "尖沙咀店" */
+    /** Branch name, e.g. "尖沙咀店" */
     @Column(nullable = false)
     private String branchName;
 
-    /** 地址，例如 "尖沙咀棉登徑8號地下" */
+    /** Address, e.g. "尖沙咀棉登徑8號地下" */
     @Column(length = 500)
     private String address;
 
-    /** 經緯度（research 嗰陣 geocode 返嚟先寫入，唔靠估） */
+    /** Latitude / longitude (written in only after geocoding during research, never guessed) */
     private Double latitude;
 
     private Double longitude;
@@ -49,7 +50,7 @@ public class MapLocation {
         this.id = id;
     }
 
-    /** JSON 唔好 serialize 個 lazy Place（會炒 LazyInitializationException）。 */
+    /** Do not serialize the lazy Place to JSON (throws LazyInitializationException). */
     @JsonIgnore
     public Place getPlace() {
         return place;

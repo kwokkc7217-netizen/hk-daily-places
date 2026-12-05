@@ -8,7 +8,7 @@ import Users from './pages/Users.jsx'
 import Sql from './pages/Sql.jsx'
 
 export default function App() {
-  const [user, setUser] = useState(undefined) // undefined = 載入中
+  const [user, setUser] = useState(undefined) // undefined = loading
 
   useEffect(() => {
     me()
@@ -20,7 +20,7 @@ export default function App() {
     try {
       await logout()
     } catch (e) {
-      // 登出失敗都照 reload，session 多數已經冇咗
+      // Reload even if logout fails — the session is usually gone already
     }
     window.location.href = '/admin/'
   }

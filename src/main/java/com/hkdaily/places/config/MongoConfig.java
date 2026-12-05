@@ -8,8 +8,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.mongodb.core.MongoTemplate;
 
 /**
- * MongoDB Atlas 連線：得 MONGODB_URI 先起 bean。
- * 冇設嘅話成個 search 功能跌返 Postgres，網站照行唔會炒。
+ * MongoDB Atlas connection: the bean only starts when MONGODB_URI is set.
+ * If unset, all of search falls back to Postgres and the site keeps running.
  */
 @Configuration
 public class MongoConfig {

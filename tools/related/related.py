@@ -6,7 +6,7 @@ Offline batch job (runs on GitHub Actions weekly):
   1. SELECT slug/title/description of all PUBLISHED places from Postgres (Neon)
   2. TF-IDF over character bigrams (same idea as the Atlas Search lucene.cjk analyzer)
   3. Cosine similarity -> top-5 related slugs per article (excluding itself,
-     below MIN_SCORE is dropped: 寧缺勿錯, fewer is better than wrong)
+     below MIN_SCORE is dropped (rather missing than wrong)
   4. UPDATE places SET related_slugs = '<json array>' (idempotent: full recompute)
 
 Usage:

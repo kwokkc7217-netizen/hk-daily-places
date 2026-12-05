@@ -10,11 +10,11 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestHandler;
 
 /**
- * Phase 2：CMS 登入保護。
+ * Phase 2: CMS login protection.
  * <p>
- * 公開頁（首頁、詳情、分類）同 React CMS 個殼（/admin/**）唔使登入；
- * 真正嘅資料 API（/api/admin/**）要 ADMIN 先用到。
- * 登入/登出/401 全部行 JSON（唔 redirect），方便 React fetch。
+ * Public pages (home, detail, category) and the React CMS shell (/admin/**)
+ * need no login; the real data API (/api/admin/**) needs ADMIN.
+ * Login / logout / 401 all return JSON (no redirect), so React fetch can use them.
  */
 @Configuration
 public class SecurityConfig {
@@ -25,7 +25,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
                 .requestMatchers("/", "/place/**", "/category/**", "/search", "/api/hello", "/ads.txt", "/robots.txt", "/sitemap.xml", "/error").permitAll()
-                // Phase 3：每日 cron 內部 API（controller 入面再用 DAILY_JOB_TOKEN 驗）
+                // Phase 3: daily cron internal API (the controller checks DAILY_JOB_TOKEN)
                 .requestMatchers("/api/internal/**").permitAll()
                 .requestMatchers("/admin/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
@@ -58,13 +58,15 @@ public class SecurityConfig {
             )
             .csrf(csrf -> {
                 CsrfTokenRequestHandler spaHandler = (request, response, csrfToken) ->
-                        csrfToken.get(); // 即時 resolve，CookieCsrfTokenRepository 就會寫 Set-Cookie
+                        csrfToken.get(); // Resolve now, so CookieCsrfTokenRepository writes the Set-Cookie
                 csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                        // 每個 response 都即時派 XSRF-TOKEN cookie
-                        // （唔加呢行，純 API 嘅 401 回應係唔會 set cookie，React 拎唔到 token 去 login）
+                        // Every response issues an XSRF-TOKEN cookie right away
+                        // (without this, a plain API 401 response sets no cookie
+                        // and React cannot get a token to log in)
                         .csrfTokenRequestHandler(spaHandler)
-                        // /api/internal 係 machine-to-machine（X-Job-Token 認證，唔靠 browser cookie），
-                        // 豁免 CSRF——唔豁免嘅話 cron 冇 CSRF token 會食 403，連 controller 都入唔到
+                        // /api/internal is machine-to-machine (X-Job-Token auth, no browser cookie),
+                        // so it is exempt from CSRF — otherwise the cron has no CSRF token
+                        // and gets 403 before reaching the controller
                         .ignoringRequestMatchers("/api/internal/**");
             });
         return http.build();

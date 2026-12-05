@@ -5,9 +5,9 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 /**
- * MongoDB Atlas 嘅 search index 文件。
- * Postgres 先係 source of truth；呢度淨係 search 用嘅 denormalized 副本。
- * _id 直接用 Place.slug，所以 save() 即係 upsert。
+ * A MongoDB Atlas search index document.
+ * Postgres is the source of truth; this is only a denormalized copy for search.
+ * _id is Place.slug directly, so save() is an upsert.
  */
 @Document(collection = "place_search")
 public class PlaceSearchDoc {
@@ -19,7 +19,7 @@ public class PlaceSearchDoc {
 
     private String description;
 
-    /** Place.Category.name()，例如 "FOOD" */
+    /** Place.Category.name(), e.g. "FOOD" */
     private String category;
 
     private LocalDateTime publishedAt;

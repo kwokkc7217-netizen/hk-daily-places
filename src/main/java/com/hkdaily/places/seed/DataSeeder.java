@@ -8,8 +8,9 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 
 /**
- * Seed 內容用 slug 做 upsert：DB 空就插入；已存在就更新圖片 URL。
- * 咁樣之後換真圖、改 seed 內容，deploy 就會自動修正線上資料。
+ * Seed content upserts by slug: insert when the DB is empty, update the image URL
+ * when it already exists. Swapping in a real photo or editing seed content later
+ * fixes the live data on the next deploy.
  */
 @Component
 public class DataSeeder implements CommandLineRunner {
@@ -32,7 +33,7 @@ public class DataSeeder implements CommandLineRunner {
             placeRepository.save(seed);
             return;
         }
-        // 已存在：更新圖片同 YouTube guide（同埋補返冇嘅欄），唔郁其他內容
+        // Already exists: update the image and YouTube guide (and fill in missing fields), leave everything else alone
         boolean changed = false;
         if (!seed.getImageUrl().equals(existing.getImageUrl())) {
             existing.setImageUrl(seed.getImageUrl());
@@ -59,7 +60,7 @@ public class DataSeeder implements CommandLineRunner {
                         + "交通：喺港鐵筲箕灣站轉乘 9 號巴士，土地灣下車即係起點；終點大浪灣有小巴同巴士返筲箕灣。秋冬係最佳季節，天清氣朗；夏天記得帶夠水、做足防曬，避開正午出發。\n\n"
                         + "裝備建議：行山鞋、至少 1.5 公升水、帽、毛巾。山上無補給，垃圾自己帶走，做個負責任嘅山友。");
         p.setMapQuery("龍脊, 香港");
-        p.setYoutubeId("yNxtnJJlhzk"); // 粵語龍脊行山 guide（YouTube，2026-11-01 驗證）
+        p.setYoutubeId("yNxtnJJlhzk"); // Cantonese Dragon's Back hiking guide (YouTube, verified 2026-11-01)
         p.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Dragon%27s_Back_-_Trail_Start%2C_Hong_Kong_%28Unsplash%29.jpg/960px-Dragon%27s_Back_-_Trail_Start%2C_Hong_Kong_%28Unsplash%29.jpg");
         p.setPublishedAt(LocalDateTime.now());
         return p;

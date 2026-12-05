@@ -11,8 +11,8 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
 /**
- * CMS 管理員帳號。密碼永遠只存 BCrypt hash（passwordHash），
- * 明文密碼唔會落地，API 亦唔會將 hash 洩漏出去。
+ * A CMS admin account. Passwords are only ever stored as BCrypt hashes (passwordHash);
+ * plaintext passwords are never persisted, and the API never leaks the hash.
  */
 @Entity
 @Table(name = "admin_users")

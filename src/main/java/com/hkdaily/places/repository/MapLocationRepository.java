@@ -10,7 +10,7 @@ import java.util.List;
 public interface MapLocationRepository extends JpaRepository<MapLocation, Long> {
     List<MapLocation> findByPlaceIdOrderById(Long placeId);
 
-    /** 刪 post 嗰陣一齊清分店（FK 唔俾剩低孤兒 row）。 */
+    /** Deleting a post also clears its branches (the FK must not leave orphan rows). */
     @Modifying
     @Transactional
     void deleteByPlaceId(Long placeId);
